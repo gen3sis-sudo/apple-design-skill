@@ -1,7 +1,6 @@
 ---
 name: apple-design
-description: Reviews and improves iOS, macOS, and cross-platform UI/UX designs using Apple's Human Interface Guidelines. Evaluates accessibility, typography, color, layout, navigation, components, dark mode, Liquid Glass, and visual consistency. Supports screenshots, Figma designs, wireframes, and source code. Provides actionable design recommendations.
-
+description: Reviews and improves iOS, macOS, and cross-platform UI/UX designs against Apple's Human Interface Guidelines. Use when asked to review, critique, or audit a screen, flow, component, app icon, widget, or codebase, check accessibility, adapt an app to iPhone Duo's two displays, implement Liquid Glass, or check an Apple Pay checkout. Evaluates accessibility, typography, color, layout, navigation, motion, dark mode, and visual consistency, and translates Apple's vocabulary for Flutter, React Native, Tauri, Electron, SwiftUI, UIKit, and AppKit. Supports screenshots, mockups, wireframes, and source code, with each finding cited to the guideline it comes from.
 ---
 
 # Apple Design Skill
@@ -26,15 +25,19 @@ named in the tables below, so open a page straight from the table that routes yo
 | `references/hig/liquid-glass.md` | Curated guide to the Liquid Glass material with a review checklist and Flutter, Tauri, Electron, and React Native translation |
 | `references/cross-platform.md` | Apple's names in Flutter, React Native, Tauri, and Electron terms, plus the conventions to check in each |
 | `references/code-audit.md` | What to search for in source code: hand-drawn Apple Pay buttons and marks, Liquid Glass misuse, and code that blocks iPhone Duo adaptation, each with its citation and replacement |
+| `references/example-review.md` | One finished review of a Flutter screen, with a badly and a well written finding side by side, every citation opened, and the reasoning behind each severity. Load it when you want the shape of a finished report |
 | `references/heritage.md` | Curated summary of Apple's archived guidelines, 1980 to 2014: the classic principles mapped to today's, rules of thumb the editions repeat, advice that was superseded, and rules for retro designs. Explains why a guideline exists; never overrides a current page |
 | `references/hig-lookup.md` | Generated table of the same pages with Apple's one-line summary of each, the date Apple last changed it, and the pages Apple publishes that are left out, with the reason. Open it to check what a page covers when its name is ambiguous, or to see which Apple pages are out of scope |
 | `scripts/pull-hig.mjs` | Regenerates the references from Apple's site. Not needed for reviews |
+| `scripts/contrast.mjs` | Measures a color pair against Apple's ratios, run from the skill's directory: `node scripts/contrast.mjs "#999999" "#FFFFFF" --size 17`. Prints the ratio, the threshold for that size and weight, and the nearest passing shade. Run it whenever you have hex values instead of guessing |
+| `scripts/check.mjs` | Validates the repository: frontmatter, the page index, every citation and link, the manifests, and the page counts. Not needed for reviews |
 
 Rules for using them:
 
-- **Read before you cite.** Open the file and quote the guideline. Do not review from memory;
-  Apple changed 15 pages in June 2026, rewrote `layout.md` in September, and updated
-  `widgets.md` and `live-activities.md` in October.
+- **Read before you cite.** Open the file and quote the guideline. Do not review from memory:
+  Apple revised 13 pages in June 2026, rewrote `layout.md` in September, added limited-width Live
+  Activity guidance in October, and added Mac touch-display guidance to the macOS, gestures, and
+  pointing-device pages on October 28, 2026. The change dates are in `references/hig-lookup.md`.
 - **Load about 8 to 12 files per review**, never the whole directory: the always-load set, then
   3 to 6 more for what is on screen.
 - **Cite file and heading**, for example `buttons.md › Style`. If no reference covers a point,
@@ -163,8 +166,10 @@ Distilled from `accessibility.md`, `typography.md`, and `color.md`:
 - Text scales with the system setting and layouts survive the largest sizes with hierarchy intact.
 - Type sizes: mobile default 17 pt, minimum 11 pt; desktop default 13 pt, minimum 10 pt. Avoid
   light and thin weights for small text.
-- Contrast: text up to 17 pt needs 4.5:1; text at 18 pt or larger, or bold text, needs 3:1.
-  Compute it from actual values when you have them and show the numbers.
+- Contrast: text up to 17 pt needs 4.5:1; text at 18 pt or larger, or bold text, needs 3:1;
+  icons and controls need 3:1. Measure rather than estimate. From the skill's directory,
+  `node scripts/contrast.mjs "#999999" "#FFFFFF" --size 17` prints the ratio against Apple's
+  threshold; `--ui`, `--bold`, and `--json` cover the other cases. Show the numbers in the finding.
 - Controls: mobile default 44 by 44 pt, minimum 28 by 28 pt; desktop default 28 by 28 pt, minimum
   20 by 20 pt. Spacing between controls matters as much as size.
 - Nothing is conveyed by color alone. Every icon-only control has a text label for screen readers.
@@ -200,7 +205,11 @@ Desktop, distilled from `designing-for-macos.md`, `windows.md`, `the-menu-bar.md
 - Sidebars show at most two levels, can be hidden, and don't hold critical actions at the bottom.
 - Settings live under the app menu in a fixed-toolbar settings window that holds general,
   infrequently changed options.
-- Everything interactive has pointer feedback, a hover state, and a comfortable hit region.
+- Controls under the pointer get the system's highlight or lift effect; give custom bar buttons
+  contiguous hit regions so the highlight shape doesn't flicker (`pointing-devices.md`).
+- Some Macs have touch displays, and touch stays secondary: keep control size and density the
+  same, enlarge tap targets rather than the controls, and leave no function reachable by touch
+  alone (`gestures.md`, `pointing-devices.md`).
 
 Both: light and dark appearance with no app-specific appearance switch, semantic colors, and
 Liquid Glass or any blur only on the floating functional layer, never in content
@@ -326,11 +335,18 @@ Citation format:
 
 > `tab-bars.md › Best practices`: "Use a tab bar to support navigation, not to provide actions."
 
+`references/example-review.md` carries one finished review end to end: the same finding written
+badly and well, a Critical section with a measured ratio, High and Medium findings in Flutter
+terms, craft notes that propose a signature element, and a closing note on why each severity was
+chosen. Read it when you want the shape rather than more rules.
+
 ## Specialized review modes
 
 - **App icon.** `app-icons.md`, `icons.md`. Layered composition, clear edges, centered content,
   filled overlapping shapes, no text unless essential, no UI replicas, dark and tinted variants
-  built from the light icon.
+  built from the light icon. Prefer a layered Icon Composer file to a flat bitmap: the system can
+  only segment a bitmap into two layers, and it applies Liquid Glass to large simple shapes rather
+  than to text and thin lines (`app-icons.md › Icon formats`).
 - **Accessibility audit.** `accessibility.md`, `voiceover.md`, `typography.md`, `color.md`,
   `motion.md`. Walk every item in Lens 1, then screen reader order and labels, keyboard-only
   paths, Switch Control, captions, and haptic or visual doubles for audio cues.

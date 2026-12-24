@@ -43,3 +43,6 @@ Desktop (Tauri, Electron):
   and multi-window layouts, right-click context menus, hover and pointer feedback, and settings
   under the app menu.
 - Prefer the platform's real materials and window chrome over a web imitation.
+- Touch on a Mac is a secondary input beside the pointer and keyboard: keep control size and
+  density, enlarge tap targets rather than the controls, and keep every function reachable without
+  touch (`gestures.md › Desktop (macOS)`, `pointing-devices.md › Touch support for hidden controls`).

@@ -114,7 +114,8 @@ The reviewer reads the relevant guideline files before it writes a word, then wo
 2. **Accessibility**, blocking: text scaling, contrast ratios, control sizes, screen readers,
    keyboard access, motion and transparency settings, with the actual numbers.
 3. **Platform conventions**: tab bars, toolbars, sheets, search, and safe areas on mobile; the
-   menu bar, windows, sidebars, shortcuts, and settings on desktop; light and dark everywhere.
+   menu bar, windows, sidebars, shortcuts, settings, pointer effects, and touch displays on
+   desktop; light and dark everywhere.
 4. **Visual design and craft**: color, type, layout, icons, materials, motion, and then whether
    the design has a point of view or is one of the three looks that dominate generated UI.
 5. **Interaction**: loading, feedback, alerts, modality, destructive actions, undo, data entry.
@@ -159,13 +160,27 @@ apple-design-skill/
 ├── AGENTS.md                    # Operating manual for agents and contributors
 ├── .cursorrules                 # Cursor entry point
 ├── GEMINI.md                    # Antigravity entry point
+├── .claude-plugin/              # Claude Code plugin and marketplace manifests
+├── .codex-plugin/               # Codex plugin manifest
+├── .agents/plugins/             # Agent skills marketplace manifest
+├── skills/apple-design/         # What the plugin installs: SKILL.md and references/
+├── .github/workflows/
+│   ├── validate.yml             # Checks and tests on every push and pull request
+│   └── refresh-hig.yml          # Monthly pull that opens a pull request when Apple changes a page
+├── evals/
+│   ├── cases.md                 # Twelve eval prompts with pass and fail criteria
+│   └── README.md                # How to run and score them
 ├── scripts/
-│   └── pull-hig.mjs             # Re-pulls the guidelines from developer.apple.com
+│   ├── pull-hig.mjs             # Re-pulls the guidelines from developer.apple.com
+│   ├── check.mjs                # Checks the references, citations, links, manifests, and page counts
+│   ├── contrast.mjs             # Measures a color pair against Apple's contrast ratios
+│   └── lib/color.mjs            # The contrast math, with tests beside it
 └── references/
     ├── hig-lookup.md            # Generated index with Apple's summaries, change dates, and omitted pages
     ├── cross-platform.md        # Apple's names in Flutter, React Native, Tauri, Electron terms
     ├── code-audit.md            # Code patterns for Apple Pay, Liquid Glass, and iPhone Duo
     ├── heritage.md              # Apple's classic principles from the 1980 to 2014 editions
+    ├── example-review.md        # One finished review, start to finish
     └── hig/                     # 123 generated pages + 1 curated guide
         ├── design-principles.md
         ├── designing-for-iphone-duo.md
@@ -205,7 +220,42 @@ renders each page from the same JSON Apple's site uses, writes `references/hig/*
 raw JSON for instant re-runs, and `--no-prune` to keep files the crawl no longer finds. Running the
 script twice produces identical output, so a clean `git status` after a second run is the test.
 
-`AGENTS.md` lists the checks to run before committing a refresh.
+The monthly **Refresh HIG references** workflow runs that pull and opens a pull request when
+anything changed, so the references can't quietly fall behind Apple.
+
+## Checks and tools
+
+Everything runs on Node 18 or newer with no dependencies and no build step:
+
+```bash
+node scripts/check.mjs                       # the repository's own regression net
+node --test                                  # tests for the contrast math
+node scripts/contrast.mjs "#999999" "#FFFFFF" --size 17
+```
+
+`check.mjs` keeps the skill and the references in step: the frontmatter, the page index in
+`SKILL.md` against `references/hig/`, every `file.md › Heading` citation, every internal link and
+anchor, the generated pages' headers, the plugin manifests, and the page counts quoted in the
+docs. CI runs it with the tests on every push and pull request.
+
+`contrast.mjs` answers the question a review keeps asking. It prints the ratio, the threshold
+Apple's table sets for that size and weight, and the nearest passing shade, so a finding can say
+"#999999 on white, 2.85:1, below 4.5:1; #767676 passes at 4.54:1" instead of "hard to read".
+`--bold`, `--ui`, and `--json` cover bold text, icons and controls, and machine-readable output.
+
+`AGENTS.md` lists the checks to run before committing a refresh. The lookup table records the date
+of the pull, and `node scripts/check.mjs` warns once the references pass 120 days and fails past a
+year, so a stale copy of the guidelines cannot pass as current.
+
+## Evals
+
+`evals/cases.md` holds twelve prompts, one for each mode the skill advertises, with the evidence a
+passing answer has to contain: the ratio it must measure, the component it must name, the citation
+it must use. Grade an answer with the rubric in `evals/README.md`, which scores grounding, judgment,
+and actionability, and treats an invented citation as a failed run.
+
+They exist so a change to the skill can be measured. Run the twelve in fresh sessions before and
+after an edit; a suite that skips the awkward modes hides the regressions that matter.
 
 ## Sponsor
 

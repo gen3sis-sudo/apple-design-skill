@@ -1,0 +1,8 @@
+# Normalize line endings so a refresh on Windows produces the same files as a refresh on macOS.
+* text=auto eol=lf
+
+# Apple's artwork and the plugin logo must survive byte for byte.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.pdf binary

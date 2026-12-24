@@ -15,12 +15,18 @@ When reviewing or improving UI/UX designs, follow the Apple HIG based design rev
    AppKit).
 6. Tag each finding Critical, High, Medium, or Low, and use the report format from SKILL.md:
    Summary, Critical, Improvements, Craft notes, What works, Platform notes.
+   references/example-review.md shows one finished review in that shape.
 7. Cite a guideline or label the point as your own judgment; never invent one. A strong design
    gets a short review, not a list of manufactured findings.
 8. When reviewing code rather than screenshots, or any app that takes Apple Pay, follow
    references/code-audit.md and cite path:line beside each guideline.
 9. For a retro or classic Mac or iOS look, or to explain why a guideline exists, load
    references/heritage.md. It never overrides a current page in references/hig/.
+
+10. Measure contrast rather than estimating it when you have the values: `node
+    scripts/contrast.mjs "#999999" "#FFFFFF" --size 17` prints the ratio against Apple's
+    threshold, with `--bold` for bold text, `--ui` for icons and controls, and `--json` for
+    machine-readable output.
 
 Trigger this process when the user asks to: review a design, audit UI/UX, check accessibility,
 improve a layout, adapt an app for iPhone Duo, implement Liquid Glass or glassmorphism, make a

@@ -6,7 +6,8 @@ Operating manual for AI agents working in this repository, or using it from anot
 
 Apple Design Skill: a design-review skill (`SKILL.md`) backed by 123 pages of Apple's Human
 Interface Guidelines pulled from developer.apple.com into `references/hig/`, one curated guide,
-a generated lookup table, and the script that regenerates all of it.
+a generated lookup table, and the scripts that regenerate and check all of it. Nothing here needs
+a build step or a dependency: every script is Node 18 or newer and runs from the repository root.
 
 ## Running a design review
 
@@ -24,6 +25,7 @@ a generated lookup table, and the script that regenerates all of it.
    (Flutter, React Native, Tauri, Electron, SwiftUI, UIKit, AppKit).
 5. Write the report in the `SKILL.md` format: Summary, Critical, Improvements, Craft notes,
    What works, Platform notes. Each finding has a What, a Why with a citation, and a Fix.
+   `references/example-review.md` is the reference implementation of that shape.
 
 ## File map
 
@@ -41,9 +43,21 @@ a generated lookup table, and the script that regenerates all of it.
 | `references/cross-platform.md` | Apple's vocabulary and conventions for Flutter, React Native, Tauri, and Electron | Yes |
 | `references/code-audit.md` | Code patterns to search for (Apple Pay, Liquid Glass, iPhone Duo), with citations and replacements | Yes |
 | `references/heritage.md` | Classic principles from Apple's archived 1980 to 2014 guidelines, summarized in our own words, mapped to today's | Yes |
+| `references/example-review.md` | One finished review, with a badly and a well written finding side by side, so the report format has a reference implementation | Yes |
+| `evals/cases.md` | Twelve eval prompts with pass and fail criteria, one per review mode | Yes |
+| `evals/README.md` | How to run the evals and how to score them | Yes |
 | `scripts/pull-hig.mjs` | Pull script, Node 18 or newer, no dependencies | Yes |
+| `scripts/check.mjs` | Repository checks: frontmatter, page index, citations, links, generated headers, manifests, page counts | Yes |
+| `scripts/contrast.mjs` | Contrast CLI used during reviews, built on `scripts/lib/color.mjs` | Yes |
+| `scripts/lib/color.mjs` | WCAG luminance and contrast math, plus Apple's thresholds | Yes |
+| `scripts/contrast.test.mjs` | Tests for the contrast math, run with `node --test` | Yes |
+| `.github/workflows/validate.yml` | Runs the checks and tests on every push and pull request | Yes |
+| `.github/workflows/refresh-hig.yml` | Monthly pull that opens a pull request when Apple changes a page | Yes |
 
 ## Refreshing the references
+
+The monthly `Refresh HIG references` workflow does the first command and opens a pull request
+when anything changed. Run the same two commands by hand to refresh sooner:
 
 ```bash
 node scripts/pull-hig.mjs                 # pull from developer.apple.com into references/
@@ -81,16 +95,46 @@ no platform metadata: if its `Platforms covered` line doesn't name a platform, a
 ## Checks before finishing any change
 
 ```bash
-node --check scripts/pull-hig.mjs
-node scripts/pull-hig.mjs --cache .cache && git status --short   # second run must change nothing
-grep -rl 'doc://' references/hig                                  # must print nothing
+node scripts/check.mjs                                            # must pass
+node --test                                                       # contrast math
+node scripts/pull-hig.mjs --cache .cache && git status --short    # second run must change nothing
 npx skills add . --list                                           # must find the apple-design skill
-ls references/hig | while read -r f; do sed -n '/^### Every page/,/^## /p' SKILL.md | grep -q "\`$f\`" || echo "not in the page table: $f"; done   # must print nothing
-grep -o '`[a-z0-9-]*\.md`' SKILL.md | tr -d '`' | sort -u | while read -r f; do [ -f "references/hig/$f" ] || echo "no such page: $f"; done   # must print nothing
 ```
 
-The last two keep `SKILL.md` and `references/hig/` in step in both directions: every page is
-in the skill's "Every page, by Apple's section" table, and every page the skill names exists.
+`scripts/check.mjs` is the repository's regression net. It fails when:
+
+- `SKILL.md` loses its frontmatter, the description passes 1024 characters, the body passes 500
+  lines, or the frontmatter has a blank line before its closing `---`.
+- A page in `references/hig/` is missing from the "Every page, by Apple's section" table, or a page
+  the table names is gone.
+- A citation such as `` `buttons.md › Style` `` points at a heading that page does not have, or a
+  hand-written file names a page that no longer exists.
+- An internal link or `#anchor` does not resolve.
+- A generated page lost its title or source lines, or contains an unresolved `doc://` link.
+- A curated file stops opening with `> Curated guide`, or starts like generated output.
+- `README.md`, `AGENTS.md`, `SKILL.md`, or `hig-lookup.md` quotes a page count that no longer
+  matches the directory.
+- The references are more than 120 days old (a warning) or more than a year old (a failure).
+- An eval case loses its prompt, artifact, pass or fail block, or its citations, or cites a heading
+  that no longer exists.
+- A plugin manifest is invalid, points at a missing skills directory or logo, or disagrees with
+  the others about the plugin name.
+- `skills/apple-design/` no longer resolves to `SKILL.md` and `references/`.
+- `.cursorrules` and `GEMINI.md` have drifted apart.
+
+The second pull is the idempotence test: a clean `git status` after it means the generated files
+are deterministic. `npx skills add . --list` proves the skill still installs.
+
+## Evals
+
+`evals/cases.md` holds twelve prompts, one per review mode, each with the evidence a passing answer
+must contain. Run them in a fresh session with the skill installed, grade with the rubric in
+`evals/README.md`, and compare scores before and after a change to `SKILL.md` or the references.
+The cases are graded by a person or a second agent; there is no runner.
+
+When you add a case, write its expected citations as `file.md › Heading`, because `check.mjs`
+verifies them. When Apple retires a page the cases name, the check fails, which is the reminder to
+rewrite the case rather than let it drift.
 
 ## Conventions
 
@@ -108,5 +152,8 @@ in the skill's "Every page, by Apple's section" table, and every page the skill 
 - A hand-written file in `references/hig/` must be registered in `CURATED_FILES` and must not
   start with the generated header (a `> Source: <...>` line followed by `> Section:`). Open it
   with `> Curated guide` as `liquid-glass.md` does, so prune can never mistake it for output.
+- Run `node scripts/check.mjs` before every commit; CI runs it, the tests, and a `doc://` scan on
+  every push and pull request.
 - Commit generated changes separately from hand-written changes.
 - Do not commit `.cache/`, `.omc/`, or other local state.
+- Keep `.cursorrules` and `GEMINI.md` byte-for-byte identical; the check fails when they drift.

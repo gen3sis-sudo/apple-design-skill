@@ -1,0 +1,84 @@
+name: Refresh HIG references
+
+# Re-pulls Apple's Human Interface Guidelines and opens a pull request when they changed.
+# Run it by hand after a big Apple release, or leave the monthly schedule to catch drift.
+
+on:
+  schedule:
+    - cron: '0 7 1 * *' # first of the month, 07:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: refresh-hig
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Pull Apple's latest guidelines
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pull the guidelines
+        run: node scripts/pull-hig.mjs --cache .cache
+
+      - name: Collect the repository checks
+        id: checks
+        run: |
+          set +e
+          node scripts/check.mjs > checks.txt 2>&1
+          status=$?
+          set -e
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          cat checks.txt
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECK_STATUS: ${{ steps.checks.outputs.status }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          git add -A references
+          if git diff --cached --quiet; then
+            echo "Apple's guidelines are unchanged." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          branch=automation/refresh-hig
+          git checkout -B "$branch"
+          git commit -m "Refresh HIG references from developer.apple.com"
+          git push --force origin "$branch"
+
+          report=$(head -c 4000 checks.txt || true)
+          if [ "$CHECK_STATUS" = "0" ]; then
+            verdict="All repository checks passed."
+          else
+            verdict="The repository checks failed, which usually means a page was added, removed, or renamed. Update the page counts and the page index in \`SKILL.md\`, \`README.md\`, and \`AGENTS.md\`, then push to this branch."
+          fi
+
+          body=$(printf '%s\n\n```\n%s\n```\n' "$verdict" "$report")
+          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head "$branch" \
+              --title 'Refresh HIG references from developer.apple.com' \
+              --body "$body"
+          else
+            echo "Updated the existing pull request." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          {
+            echo '### Changed files'
+            echo '```'
+            git diff --stat HEAD~1
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

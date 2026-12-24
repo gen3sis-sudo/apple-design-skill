@@ -59,6 +59,16 @@ Each bold sentence condenses one of Apple's guidelines. Follow the link for Appl
 - iOS and iPadOS provide four standard materials (ultra-thin, thin, regular, thick) plus vibrancy levels for labels (default, secondary, tertiary, quaternary), fills (default, secondary, tertiary), and a single separator level. Avoid quaternary labels on thin and ultra-thin materials.
 - macOS provides purpose-named materials and two background blending modes: behind window and within window.
 
+## Pointer effects
+
+The pointer's effects are Liquid Glass too, and the system draws them. A *highlight* shapes the
+material between the pointer and a control — bar buttons, tab bars, segmented controls, and edit
+menus get it by default — and a *lift* raises a standalone glass control with a parallax, a shadow,
+and a specular highlight (`pointing-devices.md › Pointer shape and content effects`). Keep the hit
+regions of custom bar buttons contiguous: if they are not, the highlight briefly disappears as the
+pointer crosses the gap, which reads as a glitch. On iPadOS use highlight for a group inside a glass
+container and lift for a standalone control; don't animate your own imitation on top.
+
 ## Review checklist
 
 Derived from the rules above. Cite the linked page when you flag an issue.
