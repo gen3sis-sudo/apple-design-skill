@@ -15,6 +15,7 @@ When reviewing or improving UI/UX designs, follow the Apple HIG based design rev
    AppKit).
 6. Tag each finding Critical, High, Medium, or Low, and use the report format from SKILL.md:
    Summary, Critical, Improvements, Craft notes, What works, Platform notes.
+   references/example-review.md shows one finished review in that shape.
 7. Cite a guideline or label the point as your own judgment; never invent one. A strong design
    gets a short review, not a list of manufactured findings.
 8. When reviewing code rather than screenshots, or any app that takes Apple Pay, follow

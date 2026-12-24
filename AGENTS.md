@@ -25,6 +25,7 @@ a build step or a dependency: every script is Node 18 or newer and runs from the
    (Flutter, React Native, Tauri, Electron, SwiftUI, UIKit, AppKit).
 5. Write the report in the `SKILL.md` format: Summary, Critical, Improvements, Craft notes,
    What works, Platform notes. Each finding has a What, a Why with a citation, and a Fix.
+   `references/example-review.md` is the reference implementation of that shape.
 
 ## File map
 
@@ -42,6 +43,9 @@ a build step or a dependency: every script is Node 18 or newer and runs from the
 | `references/cross-platform.md` | Apple's vocabulary and conventions for Flutter, React Native, Tauri, and Electron | Yes |
 | `references/code-audit.md` | Code patterns to search for (Apple Pay, Liquid Glass, iPhone Duo), with citations and replacements | Yes |
 | `references/heritage.md` | Classic principles from Apple's archived 1980 to 2014 guidelines, summarized in our own words, mapped to today's | Yes |
+| `references/example-review.md` | One finished review, with a badly and a well written finding side by side, so the report format has a reference implementation | Yes |
+| `evals/cases.md` | Twelve eval prompts with pass and fail criteria, one per review mode | Yes |
+| `evals/README.md` | How to run the evals and how to score them | Yes |
 | `scripts/pull-hig.mjs` | Pull script, Node 18 or newer, no dependencies | Yes |
 | `scripts/check.mjs` | Repository checks: frontmatter, page index, citations, links, generated headers, manifests, page counts | Yes |
 | `scripts/contrast.mjs` | Contrast CLI used during reviews, built on `scripts/lib/color.mjs` | Yes |
@@ -110,6 +114,9 @@ npx skills add . --list                                           # must find th
 - A curated file stops opening with `> Curated guide`, or starts like generated output.
 - `README.md`, `AGENTS.md`, `SKILL.md`, or `hig-lookup.md` quotes a page count that no longer
   matches the directory.
+- The references are more than 120 days old (a warning) or more than a year old (a failure).
+- An eval case loses its prompt, artifact, pass or fail block, or its citations, or cites a heading
+  that no longer exists.
 - A plugin manifest is invalid, points at a missing skills directory or logo, or disagrees with
   the others about the plugin name.
 - `skills/apple-design/` no longer resolves to `SKILL.md` and `references/`.
@@ -117,6 +124,17 @@ npx skills add . --list                                           # must find th
 
 The second pull is the idempotence test: a clean `git status` after it means the generated files
 are deterministic. `npx skills add . --list` proves the skill still installs.
+
+## Evals
+
+`evals/cases.md` holds twelve prompts, one per review mode, each with the evidence a passing answer
+must contain. Run them in a fresh session with the skill installed, grade with the rubric in
+`evals/README.md`, and compare scores before and after a change to `SKILL.md` or the references.
+The cases are graded by a person or a second agent; there is no runner.
+
+When you add a case, write its expected citations as `file.md › Heading`, because `check.mjs`
+verifies them. When Apple retires a page the cases name, the check fails, which is the reminder to
+rewrite the case rather than let it drift.
 
 ## Conventions
 

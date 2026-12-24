@@ -25,6 +25,7 @@ named in the tables below, so open a page straight from the table that routes yo
 | `references/hig/liquid-glass.md` | Curated guide to the Liquid Glass material with a review checklist and Flutter, Tauri, Electron, and React Native translation |
 | `references/cross-platform.md` | Apple's names in Flutter, React Native, Tauri, and Electron terms, plus the conventions to check in each |
 | `references/code-audit.md` | What to search for in source code: hand-drawn Apple Pay buttons and marks, Liquid Glass misuse, and code that blocks iPhone Duo adaptation, each with its citation and replacement |
+| `references/example-review.md` | One finished review of a Flutter screen, with a badly and a well written finding side by side, every citation opened, and the reasoning behind each severity. Load it when you want the shape of a finished report |
 | `references/heritage.md` | Curated summary of Apple's archived guidelines, 1980 to 2014: the classic principles mapped to today's, rules of thumb the editions repeat, advice that was superseded, and rules for retro designs. Explains why a guideline exists; never overrides a current page |
 | `references/hig-lookup.md` | Generated table of the same pages with Apple's one-line summary of each, the date Apple last changed it, and the pages Apple publishes that are left out, with the reason. Open it to check what a page covers when its name is ambiguous, or to see which Apple pages are out of scope |
 | `scripts/pull-hig.mjs` | Regenerates the references from Apple's site. Not needed for reviews |
@@ -329,6 +330,11 @@ and the craft lens found a point of view.
 Citation format:
 
 > `tab-bars.md › Best practices`: "Use a tab bar to support navigation, not to provide actions."
+
+`references/example-review.md` carries one finished review end to end: the same finding written
+badly and well, a Critical section with a measured ratio, High and Medium findings in Flutter
+terms, craft notes that propose a signature element, and a closing note on why each severity was
+chosen. Read it when you want the shape rather than more rules.
 
 ## Specialized review modes
 

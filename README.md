@@ -166,6 +166,9 @@ apple-design-skill/
 ├── .github/workflows/
 │   ├── validate.yml             # Checks and tests on every push and pull request
 │   └── refresh-hig.yml          # Monthly pull that opens a pull request when Apple changes a page
+├── evals/
+│   ├── cases.md                 # Twelve eval prompts with pass and fail criteria
+│   └── README.md                # How to run and score them
 ├── scripts/
 │   ├── pull-hig.mjs             # Re-pulls the guidelines from developer.apple.com
 │   ├── check.mjs                # Checks the references, citations, links, manifests, and page counts
@@ -176,6 +179,7 @@ apple-design-skill/
     ├── cross-platform.md        # Apple's names in Flutter, React Native, Tauri, Electron terms
     ├── code-audit.md            # Code patterns for Apple Pay, Liquid Glass, and iPhone Duo
     ├── heritage.md              # Apple's classic principles from the 1980 to 2014 editions
+    ├── example-review.md        # One finished review, start to finish
     └── hig/                     # 123 generated pages + 1 curated guide
         ├── design-principles.md
         ├── designing-for-iphone-duo.md
@@ -238,7 +242,19 @@ Apple's table sets for that size and weight, and the nearest passing shade, so a
 "#999999 on white, 2.85:1, below 4.5:1; #767676 passes at 4.54:1" instead of "hard to read".
 `--bold`, `--ui`, and `--json` cover bold text, icons and controls, and machine-readable output.
 
-`AGENTS.md` lists the checks to run before committing a refresh.
+`AGENTS.md` lists the checks to run before committing a refresh. The lookup table records the date
+of the pull, and `node scripts/check.mjs` warns once the references pass 120 days and fails past a
+year, so a stale copy of the guidelines cannot pass as current.
+
+## Evals
+
+`evals/cases.md` holds twelve prompts, one for each mode the skill advertises, with the evidence a
+passing answer has to contain: the ratio it must measure, the component it must name, the citation
+it must use. Grade an answer with the rubric in `evals/README.md`, which scores grounding, judgment,
+and actionability, and treats an invented citation as a failed run.
+
+They exist so a change to the skill can be measured. Run the twelve in fresh sessions before and
+after an edit; a suite that skips the awkward modes hides the regressions that matter.
 
 ## Sponsor
 
