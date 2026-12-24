@@ -1,0 +1,40 @@
+name: Refresh guidelines (artifact)
+
+# Runs the pull on a runner that can reach developer.apple.com and uploads the regenerated
+# references as an artifact, so a contributor whose network is restricted can still refresh them
+# without waiting for the monthly pull request.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pull:
+    name: Pull and upload
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pull Apple's guidelines
+        run: node scripts/pull-hig.mjs --cache .cache
+
+      - name: Show what changed
+        run: git status --short && git diff --stat
+
+      - name: Check the regenerated references
+        run: node scripts/check.mjs || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hig-references
+          path: |
+            references/hig
+            references/hig-lookup.md
+          if-no-files-found: error
+          retention-days: 7
