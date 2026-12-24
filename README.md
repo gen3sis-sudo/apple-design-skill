@@ -159,8 +159,18 @@ apple-design-skill/
 ├── AGENTS.md                    # Operating manual for agents and contributors
 ├── .cursorrules                 # Cursor entry point
 ├── GEMINI.md                    # Antigravity entry point
+├── .claude-plugin/              # Claude Code plugin and marketplace manifests
+├── .codex-plugin/               # Codex plugin manifest
+├── .agents/plugins/             # Agent skills marketplace manifest
+├── skills/apple-design/         # What the plugin installs: SKILL.md and references/
+├── .github/workflows/
+│   ├── validate.yml             # Checks and tests on every push and pull request
+│   └── refresh-hig.yml          # Monthly pull that opens a pull request when Apple changes a page
 ├── scripts/
-│   └── pull-hig.mjs             # Re-pulls the guidelines from developer.apple.com
+│   ├── pull-hig.mjs             # Re-pulls the guidelines from developer.apple.com
+│   ├── check.mjs                # Checks the references, citations, links, manifests, and page counts
+│   ├── contrast.mjs             # Measures a color pair against Apple's contrast ratios
+│   └── lib/color.mjs            # The contrast math, with tests beside it
 └── references/
     ├── hig-lookup.md            # Generated index with Apple's summaries, change dates, and omitted pages
     ├── cross-platform.md        # Apple's names in Flutter, React Native, Tauri, Electron terms
@@ -204,6 +214,29 @@ renders each page from the same JSON Apple's site uses, writes `references/hig/*
 `references/hig-lookup.md`, and removes pages Apple has retired. Pass `--cache <dir>` to keep the
 raw JSON for instant re-runs, and `--no-prune` to keep files the crawl no longer finds. Running the
 script twice produces identical output, so a clean `git status` after a second run is the test.
+
+The monthly **Refresh HIG references** workflow runs that pull and opens a pull request when
+anything changed, so the references can't quietly fall behind Apple.
+
+## Checks and tools
+
+Everything runs on Node 18 or newer with no dependencies and no build step:
+
+```bash
+node scripts/check.mjs                       # the repository's own regression net
+node --test                                  # tests for the contrast math
+node scripts/contrast.mjs "#999999" "#FFFFFF" --size 17
+```
+
+`check.mjs` keeps the skill and the references in step: the frontmatter, the page index in
+`SKILL.md` against `references/hig/`, every `file.md › Heading` citation, every internal link and
+anchor, the generated pages' headers, the plugin manifests, and the page counts quoted in the
+docs. CI runs it with the tests on every push and pull request.
+
+`contrast.mjs` answers the question a review keeps asking. It prints the ratio, the threshold
+Apple's table sets for that size and weight, and the nearest passing shade, so a finding can say
+"#999999 on white, 2.85:1, below 4.5:1; #767676 passes at 4.54:1" instead of "hard to read".
+`--bold`, `--ui`, and `--json` cover bold text, icons and controls, and machine-readable output.
 
 `AGENTS.md` lists the checks to run before committing a refresh.
 

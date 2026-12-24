@@ -1,0 +1,45 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Repository checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Syntax check every script
+        run: |
+          set -euo pipefail
+          for file in scripts/*.mjs scripts/lib/*.mjs; do
+            node --check "$file"
+            echo "ok  $file"
+          done
+
+      - name: Run the tests
+        run: node --test
+
+      - name: Check the repository
+        run: node scripts/check.mjs
+
+      - name: Check for unresolved Apple doc links
+        run: |
+          if grep -rl 'doc://' references/hig; then
+            echo 'Apple doc:// links leaked into the references.'
+            exit 1
+          fi

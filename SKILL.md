@@ -1,7 +1,6 @@
 ---
 name: apple-design
-description: Reviews and improves iOS, macOS, and cross-platform UI/UX designs using Apple's Human Interface Guidelines. Evaluates accessibility, typography, color, layout, navigation, components, dark mode, Liquid Glass, and visual consistency. Supports screenshots, Figma designs, wireframes, and source code. Provides actionable design recommendations.
-
+description: Reviews and improves iOS, macOS, and cross-platform UI/UX designs against Apple's Human Interface Guidelines. Use when asked to review, critique, or audit a screen, flow, component, app icon, widget, or codebase, check accessibility, adapt an app to iPhone Duo's two displays, implement Liquid Glass, or check an Apple Pay checkout. Evaluates accessibility, typography, color, layout, navigation, motion, dark mode, and visual consistency, and translates Apple's vocabulary for Flutter, React Native, Tauri, Electron, SwiftUI, UIKit, and AppKit. Supports screenshots, mockups, wireframes, and source code, with each finding cited to the guideline it comes from.
 ---
 
 # Apple Design Skill
@@ -29,12 +28,15 @@ named in the tables below, so open a page straight from the table that routes yo
 | `references/heritage.md` | Curated summary of Apple's archived guidelines, 1980 to 2014: the classic principles mapped to today's, rules of thumb the editions repeat, advice that was superseded, and rules for retro designs. Explains why a guideline exists; never overrides a current page |
 | `references/hig-lookup.md` | Generated table of the same pages with Apple's one-line summary of each, the date Apple last changed it, and the pages Apple publishes that are left out, with the reason. Open it to check what a page covers when its name is ambiguous, or to see which Apple pages are out of scope |
 | `scripts/pull-hig.mjs` | Regenerates the references from Apple's site. Not needed for reviews |
+| `scripts/contrast.mjs` | Measures a color pair against Apple's ratios, run from the skill's directory: `node scripts/contrast.mjs "#999999" "#FFFFFF" --size 17`. Prints the ratio, the threshold for that size and weight, and the nearest passing shade. Run it whenever you have hex values instead of guessing |
+| `scripts/check.mjs` | Validates the repository: frontmatter, the page index, every citation and link, the manifests, and the page counts. Not needed for reviews |
 
 Rules for using them:
 
 - **Read before you cite.** Open the file and quote the guideline. Do not review from memory;
-  Apple changed 15 pages in June 2026, rewrote `layout.md` in September, and updated
-  `widgets.md` and `live-activities.md` in October.
+  Apple changed 14 pages in June 2026, rewrote `layout.md` in September, and updated
+  `widgets.md` and `live-activities.md` in October. The change dates are in
+  `references/hig-lookup.md`.
 - **Load about 8 to 12 files per review**, never the whole directory: the always-load set, then
   3 to 6 more for what is on screen.
 - **Cite file and heading**, for example `buttons.md › Style`. If no reference covers a point,
@@ -163,8 +165,10 @@ Distilled from `accessibility.md`, `typography.md`, and `color.md`:
 - Text scales with the system setting and layouts survive the largest sizes with hierarchy intact.
 - Type sizes: mobile default 17 pt, minimum 11 pt; desktop default 13 pt, minimum 10 pt. Avoid
   light and thin weights for small text.
-- Contrast: text up to 17 pt needs 4.5:1; text at 18 pt or larger, or bold text, needs 3:1.
-  Compute it from actual values when you have them and show the numbers.
+- Contrast: text up to 17 pt needs 4.5:1; text at 18 pt or larger, or bold text, needs 3:1;
+  icons and controls need 3:1. Measure rather than estimate. From the skill's directory,
+  `node scripts/contrast.mjs "#999999" "#FFFFFF" --size 17` prints the ratio against Apple's
+  threshold; `--ui`, `--bold`, and `--json` cover the other cases. Show the numbers in the finding.
 - Controls: mobile default 44 by 44 pt, minimum 28 by 28 pt; desktop default 28 by 28 pt, minimum
   20 by 20 pt. Spacing between controls matters as much as size.
 - Nothing is conveyed by color alone. Every icon-only control has a text label for screen readers.
