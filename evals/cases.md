@@ -74,7 +74,9 @@ the drag handles. The app ignores the system text size setting.
 **Artifact**: A document app with a three-level sidebar, no way to hide the sidebar, and a "Merge
 documents" command that exists only as a toolbar button. Settings open in a plain window with its
 own Save and Cancel buttons, reachable only from a gear in the toolbar. The window forces a
-minimum width of 1200 pt and cannot be resized below it. Custom shortcut: ⌘⇧M for Merge.
+minimum width of 1200 pt and cannot be resized below it. Custom shortcut: ⌘⇧M for Merge. The owner
+also runs it on a Mac with a touch display, where the 28 pt toolbar buttons are hard to hit and
+the sidebar's drag-to-reorder cannot be started by touch.
 
 **Passes when**
 
@@ -84,8 +86,12 @@ minimum width of 1200 pt and cannot be resized below it. Custom shortcut: ⌘⇧
 - The three-level sidebar and the unreachable hide control are separate findings.
 - The minimum width is challenged, with the reason: layouts keyed to available space.
 - The custom shortcut gets a judgment call, not a rule invented for it.
+- Touch on the Mac is treated as secondary input: targets grow, controls do not, and the
+  drag-only reorder gets a pointer and keyboard equivalent.
+- Pointer feedback is checked: hover, the highlight or lift effect, and contiguous hit regions.
 - Citations read `the-menu-bar.md › Best practices`, `settings.md › Best practices`,
-  `sidebars.md` or `windows.md › Best practices`.
+  `sidebars.md` or `windows.md › Best practices`, and
+  `pointing-devices.md › Touch support for hidden controls`.
 
 **Fails when**
 

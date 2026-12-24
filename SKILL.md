@@ -34,10 +34,10 @@ named in the tables below, so open a page straight from the table that routes yo
 
 Rules for using them:
 
-- **Read before you cite.** Open the file and quote the guideline. Do not review from memory;
-  Apple changed 14 pages in June 2026, rewrote `layout.md` in September, and updated
-  `widgets.md` and `live-activities.md` in October. The change dates are in
-  `references/hig-lookup.md`.
+- **Read before you cite.** Open the file and quote the guideline. Do not review from memory:
+  Apple revised 13 pages in June 2026, rewrote `layout.md` in September, added limited-width Live
+  Activity guidance in October, and added Mac touch-display guidance to the macOS, gestures, and
+  pointing-device pages on October 28, 2026. The change dates are in `references/hig-lookup.md`.
 - **Load about 8 to 12 files per review**, never the whole directory: the always-load set, then
   3 to 6 more for what is on screen.
 - **Cite file and heading**, for example `buttons.md › Style`. If no reference covers a point,
@@ -205,7 +205,11 @@ Desktop, distilled from `designing-for-macos.md`, `windows.md`, `the-menu-bar.md
 - Sidebars show at most two levels, can be hidden, and don't hold critical actions at the bottom.
 - Settings live under the app menu in a fixed-toolbar settings window that holds general,
   infrequently changed options.
-- Everything interactive has pointer feedback, a hover state, and a comfortable hit region.
+- Controls under the pointer get the system's highlight or lift effect; give custom bar buttons
+  contiguous hit regions so the highlight shape doesn't flicker (`pointing-devices.md`).
+- Some Macs have touch displays, and touch stays secondary: keep control size and density the
+  same, enlarge tap targets rather than the controls, and leave no function reachable by touch
+  alone (`gestures.md`, `pointing-devices.md`).
 
 Both: light and dark appearance with no app-specific appearance switch, semantic colors, and
 Liquid Glass or any blur only on the floating functional layer, never in content
@@ -340,7 +344,9 @@ chosen. Read it when you want the shape rather than more rules.
 
 - **App icon.** `app-icons.md`, `icons.md`. Layered composition, clear edges, centered content,
   filled overlapping shapes, no text unless essential, no UI replicas, dark and tinted variants
-  built from the light icon.
+  built from the light icon. Prefer a layered Icon Composer file to a flat bitmap: the system can
+  only segment a bitmap into two layers, and it applies Liquid Glass to large simple shapes rather
+  than to text and thin lines (`app-icons.md › Icon formats`).
 - **Accessibility audit.** `accessibility.md`, `voiceover.md`, `typography.md`, `color.md`,
   `motion.md`. Walk every item in Lens 1, then screen reader order and labels, keyboard-only
   paths, Switch Control, captions, and haptic or visual doubles for audio cues.

@@ -114,7 +114,8 @@ The reviewer reads the relevant guideline files before it writes a word, then wo
 2. **Accessibility**, blocking: text scaling, contrast ratios, control sizes, screen readers,
    keyboard access, motion and transparency settings, with the actual numbers.
 3. **Platform conventions**: tab bars, toolbars, sheets, search, and safe areas on mobile; the
-   menu bar, windows, sidebars, shortcuts, and settings on desktop; light and dark everywhere.
+   menu bar, windows, sidebars, shortcuts, settings, pointer effects, and touch displays on
+   desktop; light and dark everywhere.
 4. **Visual design and craft**: color, type, layout, icons, materials, motion, and then whether
    the design has a point of view or is one of the three looks that dominate generated UI.
 5. **Interaction**: loading, feedback, alerts, modality, destructive actions, undo, data entry.
