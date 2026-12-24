@@ -1,22 +1,24 @@
 name: Refresh guidelines (artifact)
 
-# Runs the pull on a runner that can reach developer.apple.com and uploads the regenerated
-# references as an artifact, so a contributor whose network is restricted can still refresh them
-# without waiting for the monthly pull request.
+# Temporary: runs the pull on a runner that can reach developer.apple.com and commits the
+# regenerated references back to the branch that triggered it, for contributors whose network is
+# restricted. Deleted once this refresh lands.
 
 on:
   push:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   pull:
-    name: Pull and upload
+    name: Pull and commit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
 
       - uses: actions/setup-node@v4
         with:
@@ -25,17 +27,19 @@ jobs:
       - name: Pull Apple's guidelines
         run: node scripts/pull-hig.mjs --cache .cache
 
-      - name: Show what changed
-        run: git status --short && git diff --stat
-
       - name: Check the regenerated references
         run: node scripts/check.mjs || true
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: hig-references
-          path: |
-            references/hig
-            references/hig-lookup.md
-          if-no-files-found: error
-          retention-days: 7
+      - name: Commit and push when Apple changed something
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A references
+          if git diff --cached --quiet; then
+            echo 'Apple changed nothing since the last pull.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -m 'Refresh HIG references from developer.apple.com'
+          git push origin "HEAD:${{ github.ref_name }}"
+          git diff --stat HEAD~1 >> "$GITHUB_STEP_SUMMARY"
